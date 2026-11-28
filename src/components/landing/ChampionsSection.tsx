@@ -112,9 +112,6 @@ export function ChampionsSection({
                             <span className="text-sm">👑</span>
                           )}
                         </div>
-                        <p className="text-xs text-white/45">
-                          {formatHoursMinutes(champ.careerFocusSeconds)} career
-                        </p>
                       </div>
                     </div>
 
