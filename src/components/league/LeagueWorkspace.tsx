@@ -51,6 +51,12 @@ export function LeagueWorkspace() {
     }
   );
 
+  useEffect(() => {
+    if (data?.settings.leagueName) {
+      document.title = `${data.settings.leagueName} — Focus & Study Tracker`;
+    }
+  }, [data?.settings.leagueName]);
+
   if (error && !data) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#09090f] p-6 text-center text-white">
@@ -91,6 +97,7 @@ export function LeagueWorkspace() {
     <div className="min-h-screen bg-[#09090f] text-white">
       {/* Top Navbar */}
       <LandingNavbar
+        leagueName={data.settings.leagueName}
         onOpenSettings={() => setManagerOpen(true)}
         onJoinLeague={() => {
           setOauthError(null);
@@ -134,13 +141,14 @@ export function LeagueWorkspace() {
       </main>
 
       {/* Clean Footer */}
-      <LandingFooter />
+      <LandingFooter leagueName={data.settings.leagueName} />
 
       {/* Self-Registration OAuth2 Modal */}
       <JoinLeagueModal
         open={joinOpen}
         onClose={() => setJoinOpen(false)}
         onSuccess={(next) => mutate(next, { revalidate: false })}
+        leagueName={data.settings.leagueName}
         initialError={oauthError}
       />
 

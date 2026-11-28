@@ -8,6 +8,7 @@ interface JoinLeagueModalProps {
   open: boolean;
   onClose: () => void;
   onSuccess: (payload: LiveLeaguePayload) => void;
+  leagueName?: string;
   initialError?: string | null;
 }
 
@@ -24,6 +25,7 @@ export function JoinLeagueModal({
   open,
   onClose,
   onSuccess,
+  leagueName,
   initialError = null,
 }: JoinLeagueModalProps) {
   const [name, setName] = useState("");
@@ -105,7 +107,7 @@ export function JoinLeagueModal({
               Self-Registration
             </p>
             <h2 className="mt-1 text-2xl font-black tracking-tight text-white">
-              Join Study League
+              Join {leagueName || "Study League"}
             </h2>
             <p className="mt-1 text-xs text-white/50">
               Connect your TickTick account to sync daily focus hours automatically.

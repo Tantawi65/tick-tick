@@ -3,13 +3,22 @@ import React, { useEffect, useState } from "react";
 import { SlidersHorizontal } from "@phosphor-icons/react";
 
 interface LandingNavbarProps {
+  leagueName: string;
   onOpenSettings: () => void;
   onJoinLeague: () => void;
   isSyncing: boolean;
   lastSyncedAt: string;
 }
 
+function getLeagueInitials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "SL";
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return `${words[0][0]}${words[1][0]}`.toUpperCase();
+}
+
 export function LandingNavbar({
+  leagueName,
   onOpenSettings,
   onJoinLeague,
   isSyncing,
@@ -35,10 +44,10 @@ export function LandingNavbar({
         {/* Brand */}
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600/90 font-black text-sm text-white shadow-sm shadow-blue-500/30">
-            SL
+            {getLeagueInitials(leagueName)}
           </div>
           <span className="font-bold tracking-tight text-white">
-            Study League
+            {leagueName || "Study League"}
           </span>
         </div>
 
