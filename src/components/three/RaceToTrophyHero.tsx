@@ -130,16 +130,35 @@ function SpeedPod({
   const lightRef = useRef<THREE.PointLight>(null);
   const smoothZ = useRef(startZ);
 
+  const arrowGeo = useMemo(() => {
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0.72);
+    shape.lineTo(0.28, -0.34);
+    shape.lineTo(0, -0.1);
+    shape.lineTo(-0.28, -0.34);
+    shape.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.04,
+      bevelEnabled: true,
+      bevelThickness: 0.015,
+      bevelSize: 0.015,
+      bevelSegments: 3,
+    });
+    geo.center();
+    return geo;
+  }, []);
+
   const trailMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
         color: new THREE.Color(color),
         emissive: new THREE.Color(color),
-        emissiveIntensity: 0.55,
+        emissiveIntensity: 0.6,
+        metalness: 0.75,
+        roughness: 0.2,
         transparent: true,
         opacity: 0,
-        roughness: 1,
-        side: THREE.DoubleSide,
       }),
     [color]
   );
@@ -156,9 +175,9 @@ function SpeedPod({
       podRef.current.visible = scrollProgress > 0.01;
     }
     if (trailRef.current) {
-      const len = Math.max(0.05, scrollProgress * 1.15);
+      const len = Math.max(0.4, 0.75 + scrollProgress * 0.5);
       trailRef.current.scale.set(1, len, 1);
-      trailMat.opacity = vis * 0.34;
+      trailMat.opacity = vis * 0.92;
     }
     if (lightRef.current) {
       lightRef.current.intensity = vis * 2.8;
@@ -166,15 +185,14 @@ function SpeedPod({
   });
 
   return (
-    <group ref={podRef} position={[laneX, -0.5, startZ]} scale={1.35} visible={false}>
+    <group ref={podRef} position={[laneX, -0.5, startZ]} scale={1.15} visible={false}>
       <mesh
         ref={trailRef}
+        geometry={arrowGeo}
         material={trailMat}
-        position={[0, 0, 1.1]}
+        position={[0, 0, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
-      >
-        <coneGeometry args={[0.11, 2.2, 16, 1, true]} />
-      </mesh>
+      />
       <pointLight ref={lightRef} color={color} intensity={0} distance={2.5} decay={2} />
     </group>
   );

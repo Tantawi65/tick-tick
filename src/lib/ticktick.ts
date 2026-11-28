@@ -45,7 +45,8 @@ function parseTickTickDate(iso?: string): Date | null {
 
 function extractNetFocusSeconds(record: TickTickFocusRecord): number {
   if (typeof record.duration === "number" && Number.isFinite(record.duration)) {
-    return Math.max(0, Math.round(record.duration));
+    // TickTick Open API /open/v1/focus returns duration in milliseconds
+    return Math.max(0, Math.round(record.duration / 1000));
   }
   const start = parseTickTickDate(record.startTime);
   const end = parseTickTickDate(record.endTime);
