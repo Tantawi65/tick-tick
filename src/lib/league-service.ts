@@ -159,11 +159,6 @@ async function syncAllActivePlayersFromTickTick(
       player.tokenError = null;
       for (const [dateKey, totals] of Object.entries(res.dailyTotals)) {
         const key = `${dateKey}::${player.id}`;
-        const prev = db.rawDailyFocus[key]?.netFocusSeconds ?? 0;
-        const delta = Math.max(0, totals.netFocusSeconds - prev);
-        if (delta > 0) {
-          player.careerFocusSeconds += delta;
-        }
         db.rawDailyFocus[key] = {
           dateKey,
           playerId: player.id,
@@ -172,6 +167,11 @@ async function syncAllActivePlayersFromTickTick(
           netFocusSeconds: totals.netFocusSeconds,
           updatedAt: nowIso,
         };
+      }
+      if (!db.settings.demoMode) {
+        player.careerFocusSeconds = Object.values(db.rawDailyFocus)
+          .filter((c) => c.playerId === player.id)
+          .reduce((acc, c) => acc + c.netFocusSeconds, 0);
       }
       changed = true;
     } else {
