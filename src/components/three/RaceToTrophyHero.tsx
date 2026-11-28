@@ -127,17 +127,19 @@ function SpeedPod({
 }) {
   const podRef = useRef<THREE.Group>(null);
   const trailRef = useRef<THREE.Mesh>(null);
+  const lightRef = useRef<THREE.PointLight>(null);
   const smoothZ = useRef(startZ);
 
-  const podMat = useMemo(
+  const trailMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
         color: new THREE.Color(color),
         emissive: new THREE.Color(color),
-        emissiveIntensity: 0.35,
-        metalness: 0.85,
-        roughness: 0.15,
-        envMapIntensity: 2.5,
+        emissiveIntensity: 0.55,
+        transparent: true,
+        opacity: 0,
+        roughness: 1,
+        side: THREE.DoubleSide,
       }),
     [color]
   );
@@ -145,28 +147,35 @@ function SpeedPod({
   useFrame((state, delta) => {
     const tZ = THREE.MathUtils.lerp(startZ, targetZ, scrollProgress);
     smoothZ.current += (tZ - smoothZ.current) * (1 - Math.pow(0.88, delta * 60));
+    const vis = Math.min(1, scrollProgress * 3.0);
+
     if (podRef.current) {
       podRef.current.position.z = smoothZ.current;
       podRef.current.position.y =
         Math.sin(state.clock.elapsedTime * 1.4 + rank) * 0.035 - 0.5;
+      podRef.current.visible = scrollProgress > 0.01;
     }
     if (trailRef.current) {
-      const len = Math.max(0.85, 0.9 + scrollProgress * 0.6);
+      const len = Math.max(0.05, scrollProgress * 1.15);
       trailRef.current.scale.set(1, len, 1);
+      trailMat.opacity = vis * 0.34;
+    }
+    if (lightRef.current) {
+      lightRef.current.intensity = vis * 2.8;
     }
   });
 
   return (
-    <group ref={podRef} position={[laneX, -0.5, startZ]} scale={1.35}>
+    <group ref={podRef} position={[laneX, -0.5, startZ]} scale={1.35} visible={false}>
       <mesh
         ref={trailRef}
-        material={podMat}
-        position={[0, 0, 0]}
+        material={trailMat}
+        position={[0, 0, 1.1]}
         rotation={[-Math.PI / 2, 0, 0]}
       >
-        <coneGeometry args={[0.14, 1.35, 24]} />
+        <coneGeometry args={[0.11, 2.2, 16, 1, true]} />
       </mesh>
-      <pointLight color={color} intensity={2.8} distance={2.5} decay={2} />
+      <pointLight ref={lightRef} color={color} intensity={0} distance={2.5} decay={2} />
     </group>
   );
 }
