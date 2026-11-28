@@ -238,6 +238,19 @@ function SceneInner({
     state.camera.lookAt(0, -0.4, -1.5);
   });
 
+  const arrowSlots =
+    topThree.length > 0
+      ? topThree.slice(0, 3).map((player, idx) => ({
+          key: player.playerId,
+          color: player.color || (lanes[idx] ?? lanes[0]).color,
+          ratio: ratios[idx] ?? 0.5,
+        }))
+      : lanes.map((lane, idx) => ({
+          key: `slot-${idx + 1}`,
+          color: lane.color,
+          ratio: idx === 0 ? 1.0 : idx === 1 ? 0.78 : 0.58,
+        }));
+
   return (
     <>
       <ambientLight intensity={0.35} />
@@ -260,16 +273,14 @@ function SceneInner({
       />
       <Trophy />
       <GlowTrack />
-      {topThree.slice(0, 3).map((player, idx) => {
+      {arrowSlots.map((slot, idx) => {
         const lane = lanes[idx] ?? lanes[0];
-        const color = player.color || lane.color;
-        const ratio = ratios[idx] ?? 0.5;
         return (
           <SpeedPod
-            key={player.playerId}
-            color={color}
+            key={slot.key}
+            color={slot.color}
             startZ={2.8 + idx * 0.35}
-            targetZ={-1.7 + (1 - ratio) * 2.2}
+            targetZ={-1.7 + (1 - slot.ratio) * 2.2}
             laneX={lane.x}
             scrollProgress={scrollProgress}
             rank={idx + 1}
