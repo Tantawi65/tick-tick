@@ -55,9 +55,20 @@ export function StandingsSection({
             Week {weekNumber} Race
           </h2>
           <p className="mt-3 text-sm text-white/45 max-w-md">
-            Rankings updated live. Points earned daily — 1st place, 6h+ focus
-            bonuses, and 3-day win hat-tricks all count.
+            Rankings updated live every day. Both daily bonuses stack on top of
+            your rank points and reset fresh every week:
           </p>
+
+          <div className="mt-4 flex flex-wrap gap-2.5 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 font-medium text-emerald-300">
+              <span>+2 pts · 6h+ Focus</span>
+              <span className="text-emerald-200/60">Study &gt;6h in a day</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-400/25 bg-orange-400/10 px-3 py-1 font-medium text-orange-300">
+              <span>🔥 +2 pts/day · Hat-Trick</span>
+              <span className="text-orange-200/60">Top 2 for 3+ days in a row</span>
+            </span>
+          </div>
         </motion.div>
 
         {/* Dark Glass Table or Clean Empty State */}

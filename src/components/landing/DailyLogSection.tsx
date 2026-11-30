@@ -62,8 +62,8 @@ export function DailyLogSection({ payload }: DailyLogSectionProps) {
             Focus Breakdown
           </h2>
           <p className="mt-3 text-sm text-white/50 max-w-md">
-            Select a day to inspect individual focus times and points earned across the
-            week.
+            Select a day to inspect individual focus times, daily rank points,
+            and bonuses (&gt;6h Focus vs. 3-day Top-2 Win Streak).
           </p>
         </motion.div>
 
@@ -213,13 +213,19 @@ export function DailyLogSection({ payload }: DailyLogSectionProps) {
                         <td className="px-4 py-4 hidden sm:table-cell">
                           <div className="flex flex-wrap items-center gap-1.5">
                             {row.hatTrickBonus > 0 && (
-                              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/20">
-                                +2 · 6h+ Focus
+                              <span
+                                title="Studied more than 6 hours on this day"
+                                className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/20"
+                              >
+                                +2 pts · &gt;6h Focus
                               </span>
                             )}
                             {row.streakBonus > 0 && (
-                              <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-400 border border-amber-500/20">
-                                +2 Hat-Trick (3d)
+                              <span
+                                title="Finished Top 2 for 3+ consecutive days this week"
+                                className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold text-amber-400 border border-amber-500/20"
+                              >
+                                🔥 +2 pts · {row.streakDays}d Hat-Trick
                               </span>
                             )}
                             {row.hatTrickBonus === 0 && row.streakBonus === 0 && (
