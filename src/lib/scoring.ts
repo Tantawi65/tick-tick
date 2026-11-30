@@ -1,5 +1,4 @@
 import {
-  addDaysToDateKey,
   formatFriendlyDate,
   HAT_TRICK_SECONDS,
 } from "./dates";
@@ -121,14 +120,7 @@ export function buildSeasonScoring(params: {
   const activePlayers = players.filter((p) => p.active);
   const n = activePlayers.length;
 
-  // Include 2 lookback days prior to Day 1 so 3-day streaks bridge across week boundaries cleanly.
-  const firstDay = seasonDateKeys[0];
-  const lookbackKeys = [
-    addDaysToDateKey(firstDay, -2),
-    addDaysToDateKey(firstDay, -1),
-  ];
-  const evaluationKeys = [...lookbackKeys, ...seasonDateKeys];
-
+  // Every week starts completely fresh — no streak or bonus carries over from prior weeks.
   const runningStreaks: Record<string, number> = {};
   for (const p of activePlayers) {
     runningStreaks[p.id] = 0;
@@ -136,13 +128,12 @@ export function buildSeasonScoring(params: {
 
   const matchdays: DailyMatchday[] = [];
 
-  for (const dateKey of evaluationKeys) {
-    const isLookback = lookbackKeys.includes(dateKey);
+  for (const dateKey of seasonDateKeys) {
     const isFuture = !forceAllDaysEvaluated && dateKey > todayDateKey;
 
     if (isFuture) {
       const seasonDayIdx = seasonDateKeys.indexOf(dateKey);
-      if (!isLookback && seasonDayIdx >= 0) {
+      if (seasonDayIdx >= 0) {
         matchdays.push({
           dateKey,
           dayNumber: seasonDayIdx + 1,
@@ -249,17 +240,15 @@ export function buildSeasonScoring(params: {
       });
     }
 
-    if (!isLookback) {
-      const seasonDayIdx = seasonDateKeys.indexOf(dateKey);
-      matchdays.push({
-        dateKey,
-        dayNumber: seasonDayIdx + 1,
-        label: formatFriendlyDate(dateKey),
-        isFuture: false,
-        isToday: dateKey === todayDateKey,
-        scores: ranked,
-      });
-    }
+    const seasonDayIdx = seasonDateKeys.indexOf(dateKey);
+    matchdays.push({
+      dateKey,
+      dayNumber: seasonDayIdx + 1,
+      label: formatFriendlyDate(dateKey),
+      isFuture: false,
+      isToday: dateKey === todayDateKey,
+      scores: ranked,
+    });
   }
 
   // Aggregate into Weekly Standings

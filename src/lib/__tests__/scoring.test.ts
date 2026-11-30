@@ -234,6 +234,31 @@ describe("Dynamic N-Player Scoring Engine", () => {
     expect(matchdays[0].scores[0].basePoints).toBe(12);
     expect(matchdays[0].scores[1].basePoints).toBe(4);
   });
+
+  it("resets all streaks and bonuses to 0 at the start of every new week", () => {
+    const players = [makePlayer("p1", "Omar"), makePlayer("p2", "Ziad")];
+    const seasonDays = getSeasonDateKeys("2026-11-23");
+    const { matchdays } = buildSeasonScoring({
+      seasonDateKeys: seasonDays,
+      todayDateKey: "2026-11-23",
+      players,
+      rawDailyFocus: {
+        // Prior week Days 6 & 7 wins must NOT carry over into the new week
+        "2026-11-21::p1": { pomodoroSeconds: 18000, timingSeconds: 0, netFocusSeconds: 18000 },
+        "2026-11-22::p1": { pomodoroSeconds: 18000, timingSeconds: 0, netFocusSeconds: 18000 },
+        // New week Day 1 win starts at streakDays = 1, streakBonus = 0
+        "2026-11-23::p1": { pomodoroSeconds: 10800, timingSeconds: 0, netFocusSeconds: 10800 },
+        "2026-11-23::p2": { pomodoroSeconds: 3600, timingSeconds: 0, netFocusSeconds: 3600 },
+      },
+      settings: baseSettings,
+    });
+
+    const d1Omar = matchdays[0].scores.find((s) => s.playerId === "p1")!;
+    expect(d1Omar.streakDays).toBe(1);
+    expect(d1Omar.streakBonus).toBe(0);
+    expect(d1Omar.streakUnlocked).toBe(false);
+    expect(d1Omar.totalPoints).toBe(3); // 2-player 1st place base only
+  });
 });
 
 describe("TickTick Date & Window Helpers", () => {

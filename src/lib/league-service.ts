@@ -228,10 +228,7 @@ async function processRolloversAndSync(
     if (db.settings.demoMode) {
       populateDemoDaysForSeason(db, activeSeason, now);
     } else {
-      const from = zonedMidnightToUtcDate(
-        addDaysToDateKey(activeSeason.startsDate, -2),
-        tz
-      );
+      const from = zonedMidnightToUtcDate(activeSeason.startsDate, tz);
       const to = new Date(activeSeason.endsAt);
       await syncAllActivePlayersFromTickTick(db, from, to);
     }
@@ -266,11 +263,8 @@ async function processRolloversAndSync(
       forceSync || now.getTime() - lastMs >= SERVER_SYNC_COOLDOWN_MS;
 
     if (dueForSync) {
-      // Include 2 lookback days before season start for streak continuity
-      const syncFromDate = zonedMidnightToUtcDate(
-        addDaysToDateKey(activeSeason.startsDate, -2),
-        tz
-      );
+      // Sync strictly from the current week's start date — each week starts fresh
+      const syncFromDate = zonedMidnightToUtcDate(activeSeason.startsDate, tz);
       await syncAllActivePlayersFromTickTick(db, syncFromDate, now);
       db.settings.lastSyncedAt = now.toISOString();
       dirty = true;
